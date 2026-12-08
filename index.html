@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohith Sai | Interactive Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090909;
+      --card: #141714;
+      --border: #07ff07;
+      --border-soft: rgba(7, 255, 7, 0.28);
+      --text: #F5F5F0;
+      --muted: #929A91;
+      --accent: #C6FF00;
+      --accent-glow: rgba(198, 255, 0, 0.20);
+      --green: #22c55e;
+      --font-modern: 'Space Grotesk', system-ui, sans-serif;
+      --font-constantia: 'Constantia', 'Georgia', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-constantia);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      background-image:
+        linear-gradient(rgba(198, 255, 0, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(198, 255, 0, 0.055) 1px, transparent 1px);
+      background-size: 42px 42px;
+      animation: moveGrid 18s linear infinite;
+    }
+
+    h1, h2, h3, button, .brand, .step-dot, .pill, .tag, .project-rank, .featured-badge, .status-pill {
+      font-family: var(--font-modern);
+    }
+
+    @keyframes moveGrid {
+      from { background-position: 0 0; }
+      to { background-position: 42px 42px; }
+    }
+
+    /* Ambient Glow Orb */
+    .ambient-orb {
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(198, 255, 0, 0.12), transparent 68%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      from { transform: translate(-55%, -52%) scale(1); }
+      to { transform: translate(-45%, -48%) scale(1.15); }
+    }
+
+    /* Top Step Progress Bar */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 6%;
+      background: rgba(9, 9, 9, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .steps {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-dot {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .step-dot:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .step-dot.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 700;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    /* Page Stage Container */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      padding: 78px 6% 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(36px) scale(0.97);
+      filter: blur(6px);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .page-inner {
+      width: 100%;
+      max-width: 1040px;
+      margin: auto;
+    }
+
+    /* Staggered child animations */
+    .page .anim {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .page.active .anim {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .page.active .anim:nth-child(2) { transition-delay: 0.1s; }
+    .page.active .anim:nth-child(3) { transition-delay: 0.2s; }
+    .page.active .anim:nth-child(4) { transition-delay: 0.3s; }
+    .page.active .anim:nth-child(5) { transition-delay: 0.4s; }
+
+    /* Shared Buttons */
+    .btn-next, .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-next {
+      background: var(--accent);
+      color: var(--bg);
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+
+    .btn-next:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 34px rgba(198, 255, 0, 0.42);
+    }
+
+    .btn-back {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border-soft);
+    }
+
+    .btn-back:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .nav-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+      margin-bottom: 8px;
+    }
+
+    .page-sub {
+      color: var(--muted);
+      margin-bottom: 22px;
+      max-width: 640px;
+      font-size: 1.02rem;
+    }
+
+    /* ================= PAGE 1: EXPLORE (WITH ELECTRONICS STOCK BG) ================= */
+    .page-explore {
+      background:
+        linear-gradient(rgba(9, 9, 9, 0.78), rgba(9, 9, 9, 0.88)),
+        url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80") center / cover no-repeat;
+    }
+
+    .explore-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #dcfce7;
+      padding: 7px 16px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .explore-title {
+      font-size: clamp(2.5rem, 6.5vw, 4.6rem);
+      line-height: 1.08;
+      letter-spacing: -1px;
+    }
+
+    .explore-title span {
+      color: var(--accent);
+      text-shadow: 0 0 28px var(--accent-glow);
+    }
+
+    .explore-trigger {
+      margin-top: 10px;
+      padding: 16px 38px;
+      font-size: 1.08rem;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 30px var(--accent-glow);
+      animation: gentleBounce 2.4s ease-in-out infinite;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .explore-trigger:hover {
+      animation: none;
+      transform: scale(1.06);
+      box-shadow: 0 0 44px rgba(198, 255, 0, 0.5);
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* ================= PAGE 2: INTRO + PIC ================= */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 36px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 34px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .pic-frame {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      margin: 0 auto;
+      border-radius: 50%;
+      padding: 6px;
+      background: conic-gradient(from 0deg, var(--accent), var(--border), transparent, var(--accent));
+      animation: spinRing 9s linear infinite;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .pic-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 4px solid var(--bg);
+      animation: spinRingReverse 9s linear infinite;
+    }
+
+    @keyframes spinRingReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    .intro-text h1 {
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      margin-bottom: 10px;
+    }
+
+    .typing-line {
+      font-family: var(--font-modern);
+      font-size: 1.2rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      min-height: 1.9rem;
+    }
+
+    #typing {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cursor {
+      color: var(--accent);
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .intro-text p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    /* ================= PAGE 3: ABOUT (COMPACT FIT) ================= */
+    .about-inner {
+      max-width: 960px;
+    }
+
+    .about-bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .bento-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 15px 18px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 22px var(--accent-glow);
+    }
+
+    .bento-card h3 {
+      color: var(--accent);
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+    }
+
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .mini-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mini-list li {
+      font-size: 0.88rem;
+      color: var(--text);
+      padding-left: 12px;
+      position: relative;
+      line-height: 1.35;
+    }
+
+    .mini-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .mini-list span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+    }
+
+    .featured-box {
+      background: linear-gradient(135deg, rgba(198, 255, 0, 0.08), var(--card));
+      border-color: var(--border);
+    }
+
+    .featured-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .featured-box p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    /* ================= PAGE 4: TOP 3 PROJECTS ================= */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .project-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        320px circle at var(--x, 50%) var(--y, 50%),
+        rgba(198, 255, 0, 0.14),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+    }
+
+    .project-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 32px var(--accent-glow);
+    }
+
+    .project-photo {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border-soft);
+      background: #0d110d;
+      transition: transform 0.4s ease;
+    }
+
+    .project-card:hover .project-photo {
+      transform: scale(1.04);
+    }
+
+    .project-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .project-rank {
+      font-size: 0.74rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+
+    .project-body h3 {
+      font-size: 1.06rem;
+      margin-bottom: 7px;
+    }
+
+    .project-body p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      background: rgba(198, 255, 0, 0.1);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* ================= PAGE 5: LET'S TALK ================= */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .contact-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px 18px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .contact-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 26px var(--accent-glow);
+    }
+
+    .contact-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(198, 255, 0, 0.12);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .contact-card h3 {
+      font-size: 1rem;
+    }
+
+    .contact-card span {
+      font-size: 0.86rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: var(--font-modern);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 200;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .intro-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 24px;
+      }
+      .span-6 { grid-column: span 12; }
+      .projects-grid, .contact-grid { grid-template-columns: 1fr; }
+      .page { justify-content: flex-start; }
+    }
+
+    @media (max-width: 600px) {
+      .steps { display: none; }
+      .pic-frame { width: 170px; height: 170px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-orb"></div>
+
+  <!-- Top Navigation Progress -->
+  <header class="top-bar">
+    <div class="brand" onclick="goToPage(0)">Mohith<span>.dev</span></div>
+    <div class="steps">
+      <button class="step-dot active" onclick="goToPage(0)">01 Explore</button>
+      <button class="step-dot" onclick="goToPage(1)">02 Intro</button>
+      <button class="step-dot" onclick="goToPage(2)">03 About</button>
+      <button class="step-dot" onclick="goToPage(3)">04 Projects</button>
+      <button class="step-dot" onclick="goToPage(4)">05 Let's Talk</button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ==================== PAGE 1: EXPLORE ==================== -->
+    <section class="page page-explore active" data-page="0">
+      <div class="page-inner explore-box">
+        <div class="status-pill anim">
+          <span class="pulse-dot"></span>
+          ECE &bull; PCB Design &bull; Semiconductors &bull; Edge AI
+        </div>
+        <h1 class="explore-title anim">
+          Welcome to<br /><span>Mohith Sai's</span> Space
+        </h1>
+        <p class="page-sub anim" style="margin-bottom: 6px;">
+          Click below to step through my intro, skills, hackathons, top builds, and contact links.
+        </p>
+        <button class="explore-trigger anim" onclick="goToPage(1)">
+          Explore My Portfolio &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: INTRO + PHOTO ==================== -->
+    <section class="page" data-page="1">
+      <div class="page-inner">
+        <div class="intro-grid anim">
+          <!-- Save your photo as profile.jpg in the same folder -->
+          <div class="pic-frame">
+            <img
+              src="profile.jpg"
+              onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 240 240\'><rect width=\'240\' height=\'240\' fill=\'%23141714\'/><circle cx=\'120\' cy=\'92\' r=\'42\' fill=\'%23C6FF00\' opacity=\'0.25\'/><path d=\'M52 210c10-44 40-64 68-64s58 20 68 64\' fill=\'%23C6FF00\' opacity=\'0.25\'/><text x=\'120\' y=\'130\' text-anchor=\'middle\' fill=\'%23C6FF00\' font-family=\'sans-serif\' font-size=\'15\' font-weight=\'bold\'>ADD profile.jpg</text></svg>'"
+              alt="Mohith Sai Profile Photo"
+            />
+          </div>
+
+          <div class="intro-text">
+            <h1>Hi, I'm Mohith Sai.</h1>
+            <div class="typing-line">
+              I work on <span id="typing"></span><span class="cursor">|</span>
+            </div>
+            <p>
+              Electronics &amp; Communication Engineering undergraduate passionate about PCB design,
+              semiconductor devices, embedded microcontrollers, and practical Edge AI &amp; Transformer
+              implementations. I love turning circuit ideas and code into working real-world hardware.
+            </p>
+            <div class="nav-actions" style="margin-top: 0;">
+              <button class="btn-back" onclick="goToPage(0)">&larr; Back</button>
+              <button class="btn-next" onclick="goToPage(2)">Go to About &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: ABOUT (COMPACT ALL-IN-ONE) ==================== -->
+    <section class="page" data-page="2">
+      <div class="page-inner about-inner">
+        <h2 class="page-title anim" style="margin-bottom: 14px;">About Me</h2>
+
+        <div class="about-bento anim">
+          <!-- Projects Summary -->
+          <div class="bento-card span-6">
+            <h3>Projects Overview</h3>
+            <ul class="mini-list">
+              <li>
+                MARS — Motor &amp; Appliances Real-Time Sentinel
+                <span>Real-time condition monitoring &amp; fault detection</span>
+              </li>
+              <li>
+                Overvoltage Protection Circuit PCB
+                <span>Custom protective hardware circuit &amp; PCB layout</span>
+              </li>
+              <li>
+                Obstacle Avoidance Prototype
+                <span>Autonomous sensor-driven microcontroller rover</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Hackathons & Events -->
+          <div class="bento-card span-6">
+            <h3>Hackathons &amp; Events</h3>
+            <ul class="mini-list">
+              <li>
+                Hackday 1.0 (8-Hr Hackathon — Unstop &amp; Decodep)
+                <span>Developed a smart, unique application for EV charging ports</span>
+              </li>
+              <li>
+                Hackfest'26 by SRMIST
+                <span>Developed a Motor Condition Monitoring system using Edge AI</span>
+              </li>
+              <li>
+                IEEE Mini Colloquium 2026
+                <span>Focused on upcoming semiconductor manufacturing technologies</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Core Skills -->
+          <div class="bento-card span-12">
+            <h3>Core Skills</h3>
+            <div class="skill-pills">
+              <span class="pill">PCB Design</span>
+              <span class="pill">C / C++</span>
+              <span class="pill">Python</span>
+              <span class="pill">DSA</span>
+              <span class="pill">Microcontrollers</span>
+              <span class="pill">Semiconductor Devices</span>
+            </div>
+          </div>
+
+          <!-- Featured Project Highlight -->
+          <div class="bento-card span-12 featured-box">
+            <span class="featured-badge">FEATURED PROJECT</span>
+            <h3 style="color: var(--text); margin-bottom: 4px;">Build Own Transformer Architecture (2,000 – 6,000 Parameters)</h3>
+            <p>
+              Designed and implemented a compact, custom Transformer architecture from scratch in the
+              2,000 to 6,000 parameter range to explore tokenization, self-attention, and lightweight sequence modeling.
+            </p>
+          </div>
+        </div>
+
+        <div class="nav-actions anim" style="margin-top: 16px;">
+          <button class="btn-back" onclick="goToPage(1)">&larr; Intro</button>
+          <button class="btn-next" onclick="goToPage(3)">Top 3 Projects &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: TOP 3 PROJECTS ==================== -->
+    <section class="page" data-page="3">
+      <div class="page-inner">
+        <h2 class="page-title anim">My Top 3 Projects</h2>
+        <p class="page-sub anim">Hardware, PCB, and embedded systems built from concept to working prototype.</p>
+
+        <div class="projects-grid anim">
+          <!-- Project 1: MARS -->
+          <article class="project-card">
+            <!-- Drop your image as mars.jpg in the same folder -->
+            <img
+              class="project-photo"
+              src="mars.jpeg"
+              onerror="this.src='https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80'"
+              alt="MARS — Motor and Appliances Real-Time Sentinel"
+            />
+            <div class="project-body">
+              <span class="project-rank">PROJECT 01</span>
+              <h3>MARS — Motor &amp; Appliances Real-Time Sentinel</h3>
+              <p>
+                Real-time monitoring system for motors and electrical appliances designed to track
+                operating health and detect anomalies using embedded sensing and Edge AI.
+              </p>
+              <div class="project-tags">
+                <span class="tag">Edge AI</span>
+                <span class="tag">Monitoring</span>
+                <span class="tag">Microcontrollers</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2: Overvoltage Protection PCB -->
+          <article class="project-card">
+            <!-- Drop your image as pcb.jpg in the same folder -->
+            <img
+              class="project-photo"
+              src="pcb.jpeg"
+              onerror="this.src='https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80'"
+              alt="Overvoltage Protection Circuit PCB"
+            />
+            <div class="project-body">
+              <span class="project-rank">PROJECT 02</span>
+              <h3>Overvoltage Protection Circuit PCB</h3>
+              <p>
+                Custom-designed protection circuit and PCB layout engineered to isolate connected
+                electronic loads automatically when supply voltage exceeds safe thresholds.
+              </p>
+              <div class="project-tags">
+                <span class="tag">PCB Design</span>
+                <span class="tag">Power Electronics</span>
+                <span class="tag">Hardware</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3: Obstacle Avoidance Prototype -->
+          <article class="project-card">
+            <!-- Drop your image as obstacle.jpg in the same folder -->
+            <img
+              class="project-photo"
+              src="obstacle.jpeg"
+              onerror="this.src='https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&w=800&q=80'"
+              alt="Obstacle Avoidance Prototype"
+            />
+            <div class="project-body">
+              <span class="project-rank">PROJECT 03</span>
+              <h3>Obstacle Avoidance Prototype</h3>
+              <p>
+                Autonomous hardware prototype combining real-time distance sensing and microcontroller
+                control logic to detect nearby obstacles and reroute smoothly.
+              </p>
+              <div class="project-tags">
+                <span class="tag">Embedded</span>
+                <span class="tag">Sensors</span>
+                <span class="tag">Prototype</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="nav-actions anim">
+          <button class="btn-back" onclick="goToPage(2)">&larr; About</button>
+          <button class="btn-next" onclick="goToPage(4)">Let's Talk &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: LET'S TALK ==================== -->
+    <section class="page" data-page="4">
+      <div class="page-inner">
+        <h2 class="page-title anim">Let's Talk</h2>
+        <p class="page-sub anim">
+          Open to internships, hardware builds, hackathons, and research collaborations. Pick a channel below.
+        </p>
+
+        <div class="contact-grid anim">
+          <!-- LinkedIn -->
+          <a class="contact-card" href="https://www.linkedin.com/in/muchakala-mohith-sai" target="_blank">
+            <div class="contact-icon">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4V24h-4V8zm7.5 0h3.8v2.2h.05c.53-1 1.83-2.2 3.77-2.2 4.03 0 4.78 2.65 4.78 6.1V24h-4v-7.9c0-1.88-.03-4.3-2.62-4.3-2.62 0-3.02 2.05-3.02 4.16V24h-4V8z"/></svg>
+            </div>
+            <h3>LinkedIn</h3>
+            <span>muchakala-mohith-sai</span>
+          </a>
+
+          <!-- GitHub -->
+          <a class="contact-card" href="https://github.com/MohithsaiGit" target="_blank">
+            <div class="contact-icon">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            </div>
+            <h3>GitHub</h3>
+            <span>github.com/MohithsaiGit</span>
+          </a>
+
+          <!-- Instagram -->
+          <a class="contact-card" href="https://instagram.com/Mohith_suvas" target="_blank">
+            <div class="contact-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+            </div>
+            <h3>Instagram</h3>
+            <span>@Mohith_suvas</span>
+          </a>
+
+          <!-- Email -->
+          <div class="contact-card" onclick="copyText('mohithsuvas@gmail.com', 'Email copied!')">
+            <div class="contact-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            </div>
+            <h3>Email (Click to copy)</h3>
+            <span>mohithsuvas@gmail.com</span>
+          </div>
+
+          <!-- Phone -->
+          <div class="contact-card" onclick="copyText('9390168601', 'Phone number copied!')">
+            <div class="contact-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.77.62 2.61a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.47-1.19a2 2 0 0 1 2.11-.45c.84.29 1.71.5 2.61.62A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <h3>Phone (Click to copy)</h3>
+            <span>+91 93901 68601</span>
+          </div>
+
+          <!-- Substack -->
+          <a class="contact-card" href="https://substack.com/@mohithsaisuvas" target="_blank">
+            <div class="contact-icon">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
+            </div>
+            <h3>Substack</h3>
+            <span>substack.com/@mohithsaisuvas</span>
+          </a>
+        </div>
+
+        <div class="nav-actions anim">
+          <button class="btn-back" onclick="goToPage(3)">&larr; Top 3 Projects</button>
+          <button class="btn-next" onclick="goToPage(0)">Back to Start &#8634;</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast">Copied!</div>
+
+  <script>
+    const pages = document.querySelectorAll(".page");
+    const dots = document.querySelectorAll(".step-dot");
+    let currentPage = 0;
+
+    function goToPage(index) {
+      if (index < 0 || index >= pages.length) return;
+      pages[currentPage].classList.remove("active");
+      dots[currentPage].classList.remove("active");
+
+      currentPage = index;
+      pages[currentPage].scrollTop = 0;
+      pages[currentPage].classList.add("active");
+      dots[currentPage].classList.add("active");
+    }
+
+    // Keyboard Arrow Navigation
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") goToPage(currentPage + 1);
+      if (e.key === "ArrowLeft") goToPage(currentPage - 1);
+    });
+
+    // Typing Animation on Page 2
+    const words = [
+      "PCB Design & Protection Circuits",
+      "Semiconductor Devices",
+      "Microcontrollers & Edge AI",
+      "Custom Transformer Models"
+    ];
+    let wIdx = 0, cIdx = 0, deleting = false;
+    const typingEl = document.getElementById("typing");
+
+    function typeLoop() {
+      const word = words[wIdx];
+      typingEl.textContent = word.slice(0, cIdx);
+      if (!deleting && cIdx < word.length) {
+        cIdx++;
+        setTimeout(typeLoop, 90);
+      } else if (deleting && cIdx > 0) {
+        cIdx--;
+        setTimeout(typeLoop, 45);
+      } else {
+        deleting = !deleting;
+        if (!deleting) wIdx = (wIdx + 1) % words.length;
+        setTimeout(typeLoop, deleting ? 1200 : 300);
+      }
+    }
+    typeLoop();
+
+    // Mouse-Follow Spotlight on Top 3 Project Cards
+    document.querySelectorAll(".project-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--x", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--y", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // Copy to Clipboard + Toast
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function copyText(value, message) {
+      navigator.clipboard.writeText(value).then(() => {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+      });
+    }
+  </script>
+</body>
+</html>
